@@ -35,6 +35,7 @@ export const zDesignFormData = t.type({
     t.literal("fluerial"),
     t.literal("lepton"),
     t.literal("photon"),
+    t.literal("photon-nova"),
     t.literal("protonfix"),
     t.literal("proton"),
   ]),

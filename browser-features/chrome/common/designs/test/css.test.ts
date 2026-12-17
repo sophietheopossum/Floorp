@@ -11,6 +11,7 @@ import {
 import type { TFloorpDesignConfigs } from "../type.ts";
 import leptonContentStylesRaw from "@nora/skin/lepton/css/leptonContent.css?raw";
 import leptonContentOverlayRaw from "@nora/skin/lepton/overlay/leptonContentOverlay.css?raw";
+import photonNova from "@nora/skin/photon-nova/photon.css?raw";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -389,11 +390,23 @@ function testProtonNoStyles(): void {
 // Tests — structural invariants
 // ---------------------------------------------------------------------------
 
+function testPhotonNovaIsChromeOnly(): void {
+  for (const isDev of [true, false]) {
+    const result = getCSSFromConfig(makeConfig("photon-nova"), isDev);
+    assert(result.chromeStylesRaw?.includes(photonNova), "missing Nova skin");
+    assertEquals(result.userjs, null, "must not apply Lepton preferences");
+    assert(!result.chromeStyles?.length, "must not load legacy stylesheets");
+    assert(!result.styles?.length && !result.stylesRaw?.length, "chrome only");
+    assert(!result.useTabColorAsToolbarColor, "no global agent sheet");
+  }
+}
+
 function testAllThemesReturnNonNullResult(): void {
   const themes: TFloorpDesignConfigs["globalConfigs"]["userInterface"][] = [
     "fluerial",
     "lepton",
     "photon",
+    "photon-nova",
     "protonfix",
     "proton",
   ];
@@ -468,6 +481,7 @@ export async function runAllTests(): Promise<void> {
     { name: "photon returns userjs", fn: testPhotonReturnsUserjs },
     { name: "photon has content styles", fn: testPhotonHasContentStyles },
     { name: "photon has chrome styles", fn: testPhotonHasChromeStyles },
+    { name: "Photon (Nova) is chrome-only", fn: testPhotonNovaIsChromeOnly },
     // protonfix
     { name: "protonfix returns userjs", fn: testProtonfixReturnsUserjs },
     {
@@ -591,7 +605,7 @@ function testProductionThemesCanCombineChromeStylesAndRaw(): void {
 
   const themes: Array<
     TFloorpDesignConfigs["globalConfigs"]["userInterface"]
-  > = ["fluerial", "lepton", "photon", "protonfix"];
+  > = ["fluerial", "lepton", "photon", "photon-nova", "protonfix"];
 
   for (const theme of themes) {
     const result = getCSSFromConfig(makeConfig(theme));

@@ -52,6 +52,7 @@
  * The `hiddenTab*` toggles other than `hiddenTabIcon` are Floorp-only.
  */
 
+import photonPanelIcons from "@nora/skin/photon-nova/panel-icons.css?raw";
 import autohideBackButtonCSS from "./chrome-extras-css/autohide-back-button.css?inline";
 import autohideForwardButtonCSS from "./chrome-extras-css/autohide-forward-button.css?inline";
 import autohideNavbarCSS from "./chrome-extras-css/autohide-navbar.css?inline";
@@ -261,23 +262,22 @@ const ICON_DEPENDENT_KEYS: ReadonlySet<ChromeExtrasKey> = new Set([
  * Returns the scaffold, the base icon rules while icons are enabled, and every
  * enabled toggle's rules in `CHROME_EXTRAS_KEYS` order. `iconDisabled` has the
  * opposite polarity from the other toggles: its sheet comes from Lepton's
- * `not userChrome.icon.disabled` blocks. Outside the Lepton family, the base
- * icons require an explicit `iconMenu` choice so a fresh design stays intact.
+ * `not userChrome.icon.disabled` blocks. Both Photon designs include panel icons.
  */
 export function buildChromeExtrasCSS(
   settings: ChromeExtrasSettings,
   design: string,
 ): string {
-  // Lepton already shows its icon set by default. Other designs keep their
-  // original appearance until the user opts into menu icons.
+  const photonNova = design === "photon-nova";
   const iconsEnabled = !settings.iconDisabled &&
-    (isLeptonFamilyDesign(design) || settings.iconMenu);
+    (photonNova || isLeptonFamilyDesign(design) || settings.iconMenu);
   const parts: string[] = [CHROME_EXTRAS_SCAFFOLD_CSS];
 
   for (const key of CHROME_EXTRAS_KEYS) {
     if (key === "iconDisabled") {
       if (iconsEnabled) {
         parts.push(CHROME_EXTRAS_CSS.iconDisabled);
+        if (photonNova) parts.push(resolveIcons(photonPanelIcons));
       }
       continue;
     }

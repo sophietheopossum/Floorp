@@ -55,6 +55,11 @@ export const useInterfaceDesigns = (): {
         image: isDark ? ProtonDark : ProtonLight,
       },
       {
+        value: "photon-nova",
+        title: `${t("design.photon")} (Nova)`,
+        image: isDark ? PhotonDark : PhotonLight,
+      },
+      {
         value: "lepton",
         title: t("design.lepton"),
         image: isDark ? LeptonDark : LeptonLight,

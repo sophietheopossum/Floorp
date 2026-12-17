@@ -1,0 +1,22 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+
+/* Photon additions to the shared Chrome Extras panel icons. */
+#appMenu-new-tab-button2 {
+  list-style-image: var(--uc-new-tab-icon);
+}
+
+#appMenu-passwords-button {
+  list-style-image: url("chrome://browser/skin/login.svg");
+}
+
+#appMenu-extensions-themes-button {
+  list-style-image: url("chrome://mozapps/skin/extensions/extension.svg");
+}
+
+#appMenu-help-button2 {
+  list-style-image: url("chrome://global/skin/icons/help.svg");
+}
+
+#appMenu-quit-button2 {
+  list-style-image: url("../icons/quit.svg");
+}

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 
+import { currentDesignInterface } from "../../common/interface-design.ts";
 import {
   evaluateTargeting,
   isAllowedActionUrl,
@@ -319,23 +320,6 @@ function readPrefValue(
     }
   } catch {
     return undefined;
-  }
-}
-
-function currentDesignInterface(): string | null {
-  try {
-    const parsed = JSON.parse(
-      prefString("floorp.design.configs", ""),
-    ) as unknown;
-    if (typeof parsed !== "object" || parsed === null) return null;
-    const globalConfigs = (parsed as Record<string, unknown>).globalConfigs;
-    if (typeof globalConfigs !== "object" || globalConfigs === null) {
-      return null;
-    }
-    const value = (globalConfigs as Record<string, unknown>).userInterface;
-    return typeof value === "string" ? value : null;
-  } catch {
-    return null;
   }
 }
 

@@ -34,6 +34,7 @@ const DESIGNS = [
   "proton",
   "lepton",
   "photon",
+  "photon-nova",
   "protonfix",
   "fluerial",
 ] as const;

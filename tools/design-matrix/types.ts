@@ -20,6 +20,7 @@ export interface Rect {
 export const DESIGNS = [
   "lepton",
   "photon",
+  "photon-nova",
   "protonfix",
   "proton",
   "fluerial",
