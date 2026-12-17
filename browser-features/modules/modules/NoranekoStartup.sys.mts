@@ -12,6 +12,10 @@ import {
   shouldShowReleaseNotesChoice,
 } from "../common/release-notes.ts";
 import { launchDevPorts } from "../common/dev-port-offset.ts";
+import {
+  currentDesignInterface,
+  DESIGN_CONFIG_PREF,
+} from "../common/interface-design.ts";
 
 /** Launch-local dev port resolver: dev/test URLs of
  * this launch resolve to the ports actually in use, not the base table. */
@@ -25,17 +29,29 @@ Services.prefs.getDefaultBranch("").setStringPref(
   "",
 );
 
-// Keep the existing browser UI during the Firefox 157 transition. Locking the
-// preferences masks a profile's prior Nova opt-in without deleting it.
-for (
-  const pref of [
-    "browser.nova.enabled",
-    "browser.newtabpage.activity-stream.nova.enabled",
-  ]
-) {
-  Services.prefs.getDefaultBranch("").setBoolPref(pref, false);
-  Services.prefs.lockPref(pref);
+// Only change Floorp's own lock. Preserve an existing policy and the profile's
+// user value underneath it. Gecko ignores default writes while locked.
+const browserNovaPref = "browser.nova.enabled";
+if (!Services.prefs.prefIsLocked(browserNovaPref)) {
+  const syncNovaDesign = () => {
+    const enabled = currentDesignInterface() === "photon-nova";
+    if (Services.prefs.prefIsLocked(browserNovaPref)) {
+      if (Services.prefs.getBoolPref(browserNovaPref) === enabled) return;
+      Services.prefs.unlockPref(browserNovaPref);
+    }
+    try {
+      Services.prefs.getDefaultBranch("").setBoolPref(browserNovaPref, enabled);
+    } finally {
+      Services.prefs.lockPref(browserNovaPref);
+    }
+  };
+  syncNovaDesign();
+  Services.prefs.addObserver(DESIGN_CONFIG_PREF, syncNovaDesign);
 }
+
+const homeNovaPref = "browser.newtabpage.activity-stream.nova.enabled";
+Services.prefs.getDefaultBranch("").setBoolPref(homeNovaPref, false);
+Services.prefs.lockPref(homeNovaPref);
 
 const { AppConstants } = ChromeUtils.importESModule(
   "resource://gre/modules/AppConstants.sys.mjs",
