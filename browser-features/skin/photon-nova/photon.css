@@ -1,0 +1,124 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+
+/* Flatten Nova's tinted frame only for the built-in browser themes. */
+@media not ((forced-colors) or (prefers-contrast) or (-moz-native-theme)) {
+  :root:not([lwtheme]) {
+    --toolbox-background-image: none;
+    --toolbox-background-color: light-dark(
+      var(--color-gray-15),
+      var(--color-gray-75)
+    );
+    --toolbar-background-color: light-dark(
+      var(--color-gray-05),
+      var(--color-gray-65)
+    );
+    --toolbarbutton-icon-fill: currentColor;
+    --photon-tab-accent: var(--color-blue-40);
+  }
+}
+
+/* GTK's headerbar text and background can both resolve to white. */
+@media (-moz-native-theme) and (not (forced-colors)) {
+  :root:not([lwtheme]) #TabsToolbar {
+    color: var(--toolbar-text-color);
+    background-color: color-mix(
+      in srgb,
+      var(--toolbar-background-color) 92%,
+      currentColor
+    );
+    --tab-text-color: currentColor;
+    --tab-text-color-hover: currentColor;
+  }
+}
+
+#TabsToolbar {
+  --tab-margin-block: 0px;
+  --tabstrip-min-height: var(--tab-min-height);
+  --toolbarbutton-border-radius: var(--border-radius-small);
+}
+
+#tabbrowser-tabs {
+  --tab-border-radius: var(--border-radius-small);
+  --photon-line: var(
+    --lwt-tab-line-color,
+    var(--photon-tab-accent, var(--color-accent-primary))
+  );
+}
+
+#tabbrowser-tabs[orient="horizontal"] {
+  --tab-margin-overflow-clip: 0px;
+  --tab-context-line-inline-offset: 0px;
+  --tab-context-line-outer-offset: 0px;
+  --tab-box-shadow-selected: none;
+
+  .tabbrowser-tab:not(tab-split-view-wrapper *) {
+    .tab-background {
+      position: relative;
+      border-radius: 0;
+      border-width: 0;
+    }
+
+    /* A container's own identity colour takes the place of the accent. */
+    &:is([selected], [usercontextid]) .tab-context-line {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline: 0;
+      width: auto;
+      height: var(--tab-context-line-thickness, 2px);
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+      background-color: var(--identity-color, var(--photon-line));
+    }
+
+    &:not([selected], [multiselected]) .tab-background::after {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      inset-inline-end: 0;
+      border-inline-end: var(--tabstrip-inner-border);
+      pointer-events: none;
+    }
+  }
+}
+
+@media not (forced-colors: active) {
+  :root:not([lwtheme]) #tabbrowser-tabs[orient="horizontal"] {
+    --tab-background-color-selected: var(--toolbar-background-color);
+    --tab-text-color-selected: var(--toolbar-text-color);
+  }
+
+  #tabbrowser-tabs .tabbrowser-tab:not(tab-split-view-wrapper *)
+    .tab-background[selected]:not([multiselected], [dragover-groupTarget]) {
+    background: var(--tab-background-color-selected);
+    --tab-border-color-selected: transparent;
+  }
+}
+
+/* Keep Nova's vertical layout, including its collapsed launcher and badges. */
+#tabbrowser-tabs[orient="vertical"] .tab-background {
+  border-radius: 0;
+}
+
+#tabbrowser-tabs[orient="vertical"] .tab-background[selected] {
+  border-inline-start: var(--tab-context-line-thickness, 2px) solid
+    var(--photon-line);
+}
+
+#nav-bar,
+#PersonalToolbar {
+  --toolbarbutton-border-radius: var(--border-radius-small);
+  --urlbar-border-radius: var(--border-radius-small);
+  --urlbarview-border-radius: var(--urlbar-border-radius);
+  --urlbar-inner-border-radius: var(--border-radius-small);
+}
+
+:root:not([uidensity="touch"]) {
+  #nav-bar {
+    --urlbar-container-padding-block: var(--space-xxsmall);
+  }
+
+  #TabsToolbar :is(#tabs-newtab-button, #new-tab-button) {
+    --toolbarbutton-padding-inner: var(--toolbarbutton-padding-inner-compact);
+  }
+}
