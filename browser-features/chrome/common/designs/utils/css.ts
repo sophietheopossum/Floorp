@@ -21,6 +21,7 @@ import leptonContentStylesRaw from "@nora/skin/lepton/css/leptonContent.css?raw"
 import leptonChromeOverlayRaw from "@nora/skin/lepton/overlay/leptonChromeOverlay.css?raw";
 import leptonContentOverlayRaw from "@nora/skin/lepton/overlay/leptonContentOverlay.css?raw";
 import fluerialStylesRaw from "@nora/skin/fluerial/css/fluerial.css?raw";
+import photonNovaStylesRaw from "@nora/skin/photon-nova/photon.css?raw";
 import { launchDevPorts } from "#modules/common/dev-port-offset.ts";
 
 /** Launch-local dev port resolver. */
@@ -260,6 +261,13 @@ export function getCSSFromConfig(
         chromeStylesRaw: [LEPTON_COMPAT_CSS, navBarBackgroundColorCSS],
         styles: [...LEPTON_CONTENT_STYLES],
         userjs: leptonUserJs,
+      };
+    }
+
+    case "photon-nova": {
+      return {
+        chromeStylesRaw: [photonNovaStylesRaw, GECKO_152_COLOR_FIX_CSS],
+        userjs: null,
       };
     }
 
