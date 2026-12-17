@@ -31,9 +31,8 @@
  *    vertical tabs and is then skipped like any other absent surface.
  *
  * 2. "Tab tracks toolbar" (SECONDARY — `color_like_toolbar` designs only):
- *    For `lepton`, `photon`, `fluerial` the selected tab is aligned to the
- *    toolbar color (Lepton's `userChrome.tab.color_like_toolbar = true`),
- *    so the selected tab must be CLOSE to the bar color. `protonfix` sets
+ *    For `lepton`, both Photon variants and `fluerial` the selected tab
+ *    must be close to the toolbar color. `protonfix` sets
  *    `color_like_toolbar = false` and `proton` is stock Firefox, so both
  *    legitimately let the tab "float" — they are exempt.
  *
@@ -63,16 +62,17 @@ import type { RgbTuple } from "./types.ts";
 // Types
 // ---------------------------------------------------------------------------
 
-type DesignName = "fluerial" | "lepton" | "photon" | "protonfix" | "proton";
+type DesignName = (typeof DESIGNS)[number];
 
 // ---------------------------------------------------------------------------
 // Constants
 // ---------------------------------------------------------------------------
 
 /** Designs covered by the color matrix. */
-const DESIGNS: readonly DesignName[] = [
+const DESIGNS = [
   "lepton",
   "photon",
+  "photon-nova",
   "protonfix",
   "fluerial",
   "proton",
@@ -80,13 +80,14 @@ const DESIGNS: readonly DesignName[] = [
 
 /**
  * Designs where the selected tab is aligned to the toolbar color
- * (Lepton `userChrome.tab.color_like_toolbar = true`). For these, the
+ * (including Lepton's `userChrome.tab.color_like_toolbar`). For these, the
  * secondary "tab tracks toolbar" invariant applies. `protonfix` sets it
  * `false` and `proton` is stock Firefox — both are exempt.
  */
 const TAB_TRACKS_TOOLBAR_DESIGNS: readonly DesignName[] = [
   "lepton",
   "photon",
+  "photon-nova",
   "fluerial",
 ] as const;
 
@@ -342,15 +343,7 @@ function getActiveDesignFromPref(): DesignName | null {
       globalConfigs?: { userInterface?: unknown };
     };
     const ui = parsed?.globalConfigs?.userInterface;
-    if (
-      ui === "fluerial" ||
-      ui === "lepton" ||
-      ui === "photon" ||
-      ui === "protonfix" ||
-      ui === "proton"
-    ) {
-      return ui;
-    }
+    return DESIGNS.find((design) => design === ui) ?? null;
   } catch {
     // ignore — fall through
   }
@@ -626,6 +619,44 @@ function testTranslucentColorsUseBackdrop(): void {
   );
 }
 
+async function testPhotonNovaSwitch(): Promise<void> {
+  const original = getActiveDesignFromPref();
+  assert(original, "expected an active design");
+  const prefs = Services.prefs;
+  const home = "browser.newtabpage.activity-stream.nova.enabled";
+  const homeEnabled = prefs.getBoolPref(home);
+  try {
+    for (const design of ["photon-nova", "photon", "proton"] as const) {
+      assert(await setActiveDesign(design), `could not select ${design}`);
+      assert(
+        prefs.getBoolPref("browser.nova.enabled") ===
+          (design === "photon-nova"),
+        `${design} must select its native browser UI`,
+      );
+      assert(prefs.prefIsLocked("browser.nova.enabled"), "keep Floorp's lock");
+      assert(
+        prefs.getBoolPref(home) === homeEnabled,
+        "keep Firefox Home intact",
+      );
+      if (
+        design === "photon-nova" &&
+        matchMedia("(-moz-native-theme) and (not (forced-colors))").matches &&
+        !document.documentElement.hasAttribute("lwtheme")
+      ) {
+        const bar = document.getElementById("TabsToolbar");
+        const bg = readBgColor("#TabsToolbar");
+        const fg = bar && parseRgbColor(getComputedStyle(bar).color);
+        assert(
+          fg && bg && !colorsApproxEqual(fg, bg, 2),
+          "native tab strip text must be visible against its background",
+        );
+      }
+    }
+  } finally {
+    await setActiveDesign(original);
+  }
+}
+
 async function testDesignMatrix(): Promise<void> {
   captureOriginalDarkPref();
 
@@ -712,6 +743,10 @@ export async function runAllTests(): Promise<void> {
     {
       name: "current state shares one surface color",
       fn: testCurrentStateSharesOneSurface,
+    },
+    {
+      name: "Photon (Nova) toggles only the browser UI",
+      fn: testPhotonNovaSwitch,
     },
     { name: "design × theme matrix is color-consistent", fn: testDesignMatrix },
   ];

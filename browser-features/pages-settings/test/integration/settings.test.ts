@@ -822,7 +822,11 @@ export async function runPageTests() {
           false,
           "IME-consumed arrow was suppressed",
         );
-        assertEquals(target.value, "61", "IME-consumed arrow stepped the value");
+        assertEquals(
+          target.value,
+          "61",
+          "IME-consumed arrow stepped the value",
+        );
         assertEquals(
           valueAt(MEMORY, "idleThresholdSec"),
           61,

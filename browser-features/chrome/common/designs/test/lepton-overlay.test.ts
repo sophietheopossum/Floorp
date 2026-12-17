@@ -34,7 +34,7 @@ const CHROME_OVERLAY = `${SKIN}/overlay/leptonChromeOverlay.css`;
 const CONTENT_OVERLAY = `${SKIN}/overlay/leptonContentOverlay.css`;
 
 const LEPTON_DESIGNS: Design[] = ["lepton", "photon", "protonfix"];
-const OTHER_DESIGNS: Design[] = ["fluerial", "proton"];
+const OTHER_DESIGNS: Design[] = ["fluerial", "photon-nova", "proton"];
 
 function makeConfig(ui: Design): TFloorpDesignConfigs {
   const current = config();

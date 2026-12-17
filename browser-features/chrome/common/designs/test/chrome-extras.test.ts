@@ -773,6 +773,16 @@ function testBaseIconRulesFollowIconDisabledPolarity(): void {
   );
 }
 
+function testPhotonNovaIcons(): void {
+  const enabled = cssFor({}, "photon-nova");
+  const disabled = cssFor({ iconDisabled: true }, "photon-nova");
+  for (const rule of [CHROME_EXTRAS_CSS.iconDisabled, "/quit.svg"]) {
+    assert(enabled.includes(rule), "Photon (Nova) includes panel icons");
+    assert(!disabled.includes(rule), "the disable icons toggle wins");
+  }
+  assert(!enabled.includes("../icons/"), "resolve the bundled icons");
+}
+
 function testNonLeptonIconsRequireOptIn(): void {
   for (const design of ["proton", "fluerial"]) {
     assert(
@@ -1246,7 +1256,11 @@ export async function runAllTests(): Promise<void> {
       fn: testBaseIconRulesFollowIconDisabledPolarity,
     },
     {
-      name: "non-Lepton icons require opt-in",
+      name: "Photon (Nova) panel icons follow the disable icons toggle",
+      fn: testPhotonNovaIcons,
+    },
+    {
+      name: "Proton and Fluerial icons require opt-in",
       fn: testNonLeptonIconsRequireOptIn,
     },
     {

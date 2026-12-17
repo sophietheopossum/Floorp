@@ -2,10 +2,10 @@
 // @colocated-env browser
 
 import { zFloorpDesignConfigs } from "../type.ts";
-import { isRight, isLeft } from "fp-ts/Either";
+import { isLeft, isRight } from "fp-ts/Either";
 import {
-  assertEquals,
   assert,
+  assertEquals,
   runTests,
 } from "../../../test/utils/test_harness.ts";
 
@@ -62,7 +62,14 @@ function testValidConfigDecodes(): void {
 }
 
 function testAllUserInterfaceValues(): void {
-  const uiValues = ["fluerial", "lepton", "photon", "protonfix", "proton"];
+  const uiValues = [
+    "fluerial",
+    "lepton",
+    "photon",
+    "photon-nova",
+    "protonfix",
+    "proton",
+  ];
   for (const ui of uiValues) {
     const config = makeValidConfig();
     (config.globalConfigs as Record<string, unknown>).userInterface = ui;
