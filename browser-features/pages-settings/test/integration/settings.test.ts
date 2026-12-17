@@ -362,6 +362,7 @@ export async function runPageTests() {
       ['input[name="design"]', "globalConfigs.userInterface", [
         "proton",
         "photon",
+        "photon-nova",
         "protonfix",
         "fluerial",
         "lepton",
